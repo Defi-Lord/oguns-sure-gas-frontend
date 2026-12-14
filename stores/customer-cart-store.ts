@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { useAuthStore } from './auth-store';
 import type { ProductType } from '@/types/product';
 export interface CartBranch { id: string; name: string; city: string; }
-export interface CartLine { id: string; name: string; type: ProductType; unit: string; price: number; quantity: number; }
+export interface CartLine { colour?:string; id: string; name: string; type: ProductType; unit: string; price: number; quantity: number; }
 interface CartState {
  branch: CartBranch | null; items: CartLine[]; hydrated: boolean; reserving:boolean; setReserving:(value:boolean)=>void;
  checkouts: Record<string,string>; uncertain: Record<string,number>; paymentLinks: Record<string,{checkoutId:string;url:string}>;
@@ -28,6 +28,7 @@ export const useCustomerCart = create<CartState>()(persist((set) => ({
   if(locked(state) || !validQuantity(line.type,line.quantity) || !Number.isFinite(line.price) || line.price < 0) return state;
   if(state.branch && state.branch.id !== branch.id && !replace) return state;
   const items=replace?[]:state.items, existing=items.find(i=>i.id===line.id);
+  if(existing&&(existing.colour??'')!==(line.colour??''))return state;
   const quantity = (existing?.quantity ?? 0) + line.quantity;
   if (!validQuantity(line.type,quantity)) return state;
   return {branch, items:existing ? items.map(i=>i.id===line.id?{...line,quantity}:i) : [...items,line]};

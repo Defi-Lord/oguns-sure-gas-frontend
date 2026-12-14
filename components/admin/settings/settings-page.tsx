@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import Link from 'next/link';
+import { CustomerRewardsSettings } from './customer-rewards-settings';
 
 import {
   useMutation,
@@ -3719,6 +3720,7 @@ function SuperAdminSettingsPage() {
 
   return (
     <div className="space-y-6">
+      <CustomerRewardsSettings/>
       <section className="overflow-hidden rounded-[2rem] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-cyan-50 p-6 shadow-sm md:p-8">
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">

@@ -79,6 +79,7 @@ export interface OrderProduct {
 }
 
 export interface OrderItem {
+  colour?: string|null;
   id: string;
   orderId: string;
   productId: string;

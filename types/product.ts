@@ -48,6 +48,7 @@ export interface ProductCategory {
 
 
 export interface Product {
+  colours?: string[];
   id: string;
 
   branchId: string;
@@ -95,6 +96,7 @@ export interface UpdateCategoryInput {
 
 
 export interface CreateProductInput {
+  colours?: string[];
   branchId?: string;
 
   name: string;
@@ -114,6 +116,7 @@ export interface CreateProductInput {
 
 
 export interface UpdateProductInput {
+  colours?: string[];
   name?: string;
   description?: string | null;
 

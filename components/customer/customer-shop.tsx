@@ -3,7 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, Droplets, Flame, MapPin, Package, Search, Sparkles, Store } from 'lucide-react';
+import { ShoppingBag, ArrowUpRight, Droplets, Flame, MapPin, Package, Search, Sparkles, Store } from 'lucide-react';
+import { useCustomerCart } from '@/stores/customer-cart-store';
 import { api, getApiErrorMessage } from '@/lib/api/client';
 import type { PublicBranch } from '@/types/branch';
 import type { Product, ProductListResponse } from '@/types/product';
@@ -19,7 +20,8 @@ const money=(value:number)=>new Intl.NumberFormat('en-NG',{style:'currency',curr
 export function CustomerShop(){
  const {branch, loading, error} = useShoppingBranch();
  const [category,setCategory]=useState('ALL');
- return <div className={h.home}><CustomerShopHero branch={branch} loading={loading} onCategory={setCategory}/>
+ const bag=useCustomerCart();
+ return <div className={h.home}>{bag.hydrated&&bag.items.length>0&&<Link href="/shop/cart" className={s.seeBagShortcut}><ShoppingBag size={20}/><span>See my bag <small>{bag.items.length} product{bag.items.length===1?'':'s'}</small></span><strong>{money(bag.items.reduce((sum,item)=>sum+item.price*item.quantity,0))} →</strong></Link>}<CustomerShopHero branch={branch} loading={loading} onCategory={setCategory}/>
  <CustomerCampaignAnnouncement/>
  <div id="guide" className={h.guide} aria-label="How ordering works"><span><Flame size={16}/> Choose your refill</span><i>→</i><span><Package size={16}/> Add your cylinder photo</span><i>→</i><span><MapPin size={16}/> Follow your delivery</span></div>
  {!branch&&!loading&&<CustomerBranchSettings initial/>}

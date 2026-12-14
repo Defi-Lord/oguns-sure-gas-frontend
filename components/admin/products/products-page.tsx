@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import { catalogueSuggestion } from '@/lib/catalogue/suggestions';
+import { ProductColours } from '@/components/products/product-colours';
 
 import {
   useMemo,
@@ -247,18 +249,22 @@ const ACCEPTED_PRODUCT_IMAGE_TYPES =
 
 
 function ProductForm({
+  existingProducts,
   product,
   categories,
   createBranchId,
   onCancel,
   onSuccess,
 }: {
+  existingProducts: Product[];
   product: Product | null;
   categories: ProductCategory[];
   createBranchId?: string;
   onCancel: () => void;
   onSuccess: (message: string) => void;
 }) {
+  const [colours,setColours]=useState<string[]>(product?.colours??[]);
+  const [categoryName,setCategoryName]=useState('');
   const queryClient =
     useQueryClient();
 
@@ -458,7 +464,7 @@ function ProductForm({
           }
 
           if (
-            !categoryId
+            !categoryId && !categoryName.trim()
           ) {
             throw new Error(
               'Select a product category.',
@@ -470,6 +476,11 @@ function ProductForm({
             Product;
 
 
+          let selectedCategoryId=categoryId;
+          if(!selectedCategoryId&&categoryName.trim()) {
+            const created=await createCategory({...(createBranchId?{branchId:createBranchId}:{}),name:categoryName.trim()});
+            selectedCategoryId=created.id;setCategoryId(created.id);setCategoryName('');
+          }
           if (product) {
             const input:
               UpdateProductInput = {
@@ -493,7 +504,8 @@ function ProductForm({
                 pricePerUnit:
                   price,
 
-                categoryId,
+                categoryId:selectedCategoryId,
+                colours,
 
                 isActive,
               };
@@ -537,7 +549,8 @@ function ProductForm({
                 pricePerUnit:
                   price,
 
-                categoryId,
+                categoryId:selectedCategoryId,
+                colours,
 
                 isActive,
               };
@@ -937,9 +950,7 @@ function ProductForm({
           <input
             value={name}
             onChange={(event) =>
-              setName(
-                event.target.value,
-              )
+              (()=>{const value=event.target.value;const suggestion=catalogueSuggestion(value,type,existingProducts);if(!product&&(!sku||sku===catalogueSuggestion(name,type,existingProducts).sku))setSku(suggestion.sku);setName(value);if(!product&&!categoryId){const match=categories.find(c=>c.name.toLowerCase()===suggestion.category.toLowerCase());if(match)setCategoryId(match.id);else setCategoryName(suggestion.category);}})()
             }
             placeholder="e.g. Cooking Gas"
             className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
@@ -1023,6 +1034,9 @@ function ProductForm({
             )}
           </select>
         </label>
+
+        {!categoryId&&<label className="sm:col-span-2"><span className="text-xs font-semibold">Suggested new category · editable</span><input value={categoryName} onChange={e=>setCategoryName(e.target.value)} maxLength={100} className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3"/><small>Created with this product if you keep this category.</small></label>}
+        <div className="sm:col-span-2"><ProductColours value={colours} onChange={setColours}/><button type="button" className="text-sm font-semibold text-emerald-700 underline" onClick={()=>{const value=catalogueSuggestion(name,type,existingProducts);setSku(value.sku);if(!categoryId)setCategoryName(value.category);}}>Suggest an organised SKU and category</button></div>
 
 
         <label>
@@ -2609,6 +2623,7 @@ export function ProductsPage() {
             }
             product={selectedProduct}
             categories={formCategories}
+            existingProducts={products}
             createBranchId={
               isSuperAdmin
                 ? selectedBranchId ||
