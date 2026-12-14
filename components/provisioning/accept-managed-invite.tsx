@@ -206,6 +206,9 @@ export function AcceptManagedInvite() {
               </p>
             </div>
 
+            {!isManager&&<Link href="/rider/login" className="mt-5 block text-sm font-semibold text-emerald-800 underline">Go to rider sign-in</Link>}
+            {!active&&!isManager&&<Link href="/rider/forgot-password" className="mt-3 block text-sm font-semibold text-emerald-800 underline">Forgot the password you created?</Link>}
+
             {!active ? (
               <p role="status" className="mt-6 rounded-[22px] border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-700">
                 Your password is saved. You can sign in once your account is approved.
@@ -244,7 +247,7 @@ export function AcceptManagedInvite() {
           </p>
 
           <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-slate-950">
-            Activate your MySureGas account
+            Accept your MySureGas invitation
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
@@ -343,12 +346,12 @@ export function AcceptManagedInvite() {
                 {submitting ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Activating account...
+                    Accepting invitation...
                   </>
                 ) : (
                   <>
                     <KeyRound className="size-4" />
-                    Activate account
+                    Accept invitation
                   </>
                 )}
               </Button>
