@@ -345,6 +345,8 @@ export function RidersCommandCenter() {
 
   const ridersQuery = useQuery({
     queryKey: ['admin-riders'],
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: 'always',
 
     queryFn: async () => {
       const response =
@@ -507,6 +509,8 @@ export function RidersCommandCenter() {
     () => ridersQuery.data ?? [],
     [ridersQuery.data],
   );
+
+  const pendingRiders = riders.filter(rider => rider.user.status === 'PENDING_APPROVAL');
 
   const branchOptions = useMemo(
     () =>
@@ -712,6 +716,8 @@ export function RidersCommandCenter() {
     return (
       <section className="space-y-5 py-5 sm:py-6">
         <div className="h-28 animate-pulse rounded-[28px] bg-slate-100" />
+
+        {pendingRiders.length>0&&<section aria-label="Pending rider approvals" className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold text-amber-950">{pendingRiders.length} rider {pendingRiders.length===1?'account':'accounts'} awaiting approval</h2><p className="mt-1 text-sm text-amber-900">These riders accepted their invitations. A Super Admin must approve each account before they can sign in or receive deliveries.</p></div><button type="button" className="shrink-0 rounded-xl bg-amber-900 px-4 py-2 text-sm font-semibold text-white" onClick={()=>{setSearch('');setBranchFilter('ALL');setAvailabilityFilter('ALL');setAccountFilter('PENDING_APPROVAL');}}>View pending riders</button></section>}
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((item) => (
@@ -1740,7 +1746,7 @@ export function RidersCommandCenter() {
                   {profileMessage ? (
                     <div
                       className={`mt-4 rounded-xl border px-3 py-2.5 text-xs font-semibold leading-5 ${
-                        profileMutation.isError
+                        (profileMutation.isError || approveRiderMutation.isError)
                           ? 'border-red-200 bg-red-50 text-red-700'
                           : 'border-emerald-200 bg-emerald-50 text-emerald-700'
                       }`}
@@ -1790,7 +1796,7 @@ export function RidersCommandCenter() {
                   user?.role === 'SUPER_ADMIN' ? (
                     <button
                       type="button"
-                      disabled={approveRiderMutation.isPending}
+                      disabled={approveRiderMutation.isPending || !selectedRider.branch.isActive}
                       onClick={() => approveRiderMutation.mutate(selectedRider.user.id)}
                       className="mt-4 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white disabled:opacity-60"
                     >
