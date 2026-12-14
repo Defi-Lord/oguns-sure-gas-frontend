@@ -109,7 +109,7 @@ export function CustomerProductSheet({ product, branch, visual, onClose }: {
     </div>
     <footer className={s.footer}>
       {locked ? <div className={s.reserved}><strong>Your checkout is reserved.</strong><Link href="/shop/checkout">Resume checkout</Link></div> : <div className={s.actionRow}><div><small>Item estimate</small><strong>{valid && priceValid ? money(total) : '—'}</strong></div><button type="button" key={reaction} data-added={Boolean(added)} className={s.add} disabled={!valid || !priceValid || !bag.hydrated || differentBranch || !product.isActive} onClick={() => add()}>{added?<Check size={20}/>:<ShoppingBag size={20}/>}<span>{differentBranch ? 'Branch change needed' : added?'Added to bag':'Add to bag'}</span></button></div>}
-      {bag.items.length>0&&<Link href="/shop/cart" onClick={onClose} className={s.seeBag}><ShoppingBag size={18}/> See my bag · {bag.items.length} products <span>→</span></Link>}
+      {bag.items.length>0&&<Link href="/shop/cart" onClick={onClose} className={s.seeBag}><ShoppingBag size={18}/> See my bag · {bag.items.length} product{bag.items.length===1?'':'s'} <span>→</span></Link>}
       {differentBranch && !locked && <button type="button" className={s.reviewConflict} onClick={() => scrollArea.current?.scrollTo({ top: scrollArea.current.scrollHeight, behavior: 'smooth' })}>Review branch change</button>}
       <p>Delivery fee calculated at checkout.</p>
     </footer>
