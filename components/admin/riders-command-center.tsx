@@ -717,7 +717,7 @@ export function RidersCommandCenter() {
       <section className="space-y-5 py-5 sm:py-6">
         <div className="h-28 animate-pulse rounded-[28px] bg-slate-100" />
 
-        {pendingRiders.length>0&&<section aria-label="Pending rider approvals" className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold text-amber-950">{pendingRiders.length} rider {pendingRiders.length===1?'account':'accounts'} awaiting approval</h2><p className="mt-1 text-sm text-amber-900">These riders accepted their invitations. A Super Admin must approve each account before they can sign in or receive deliveries.</p></div><button type="button" className="shrink-0 rounded-xl bg-amber-900 px-4 py-2 text-sm font-semibold text-white" onClick={()=>{setSearch('');setBranchFilter('ALL');setAvailabilityFilter('ALL');setAccountFilter('PENDING_APPROVAL');}}>View pending riders</button></section>}
+
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((item) => (
@@ -771,6 +771,7 @@ export function RidersCommandCenter() {
   return (
     <>
       <section className="space-y-5 py-5 sm:py-6">
+        {pendingRiders.length>0&&<section aria-label="Pending rider approvals" className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold text-amber-950">{pendingRiders.length} rider {pendingRiders.length===1?'account':'accounts'} awaiting approval</h2><p className="mt-1 text-sm text-amber-900">These riders accepted their invitations. A Super Admin must approve each account before they can sign in or receive deliveries.</p></div><button type="button" className="shrink-0 rounded-xl bg-amber-900 px-4 py-2 text-sm font-semibold text-white" onClick={()=>{setSearch('');setBranchFilter('ALL');setAvailabilityFilter('ALL');setAccountFilter('PENDING_APPROVAL');}}>View pending riders</button></section>}
         <div className="overflow-hidden rounded-[28px] border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div>
