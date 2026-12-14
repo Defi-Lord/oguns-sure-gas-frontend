@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import type { Product } from '@/types/product';
 import type { PublicBranch } from '@/types/branch';
 import s from './customer-product-sheet.module.css';
+import { CustomerProductGallery } from './customer-product-gallery';
 
 const money = (value: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 2 }).format(value);
 
@@ -18,6 +19,7 @@ export function CustomerProductSheet({ product, branch, visual, onClose }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null), scrollArea = useRef<HTMLDivElement>(null);
   const [amount, setAmount] = useState(product.type === 'GAS' ? '3' : '1'), [added, setAdded] = useState(''), [error, setError] = useState('');
+  const [colour,setColour]=useState(''),[reaction,setReaction]=useState(0);
   const bag = useCustomerCart(), user = useAuthStore(state => state.user), now = useCustomerClock();
   const quantity = Number(amount), valid = validQuantity(product.type, quantity);
   const unitPrice = Number(product.pricePerUnit), total = unitPrice * quantity;
@@ -69,9 +71,11 @@ export function CustomerProductSheet({ product, branch, visual, onClose }: {
     const current = useCustomerCart.getState();
     // Recheck current store state, including branch conflicts, at the moment of the click.
     if (current.items.length && current.branch?.id !== branch.id && !replace) { setError('Your bag now belongs to another branch. Review it before adding this product.'); return; }
+    if(product.colours?.length&&!colour){setError('Choose an available colour.');return;}
     const before = current.items;
-    current.add({ id: branch.id, name: branch.name, city: branch.city }, { id: product.id, name: product.name, type: product.type, unit: product.unit, price: unitPrice, quantity }, replace);
-    if (useCustomerCart.getState().items === before) { setError('Your bag could not be updated. Check your reserved checkout and try again.'); return; }
+    current.add({ id: branch.id, name: branch.name, city: branch.city }, { id: product.id, name: product.name, type: product.type, unit: product.unit, price: unitPrice, quantity, ...(colour?{colour}:{}) }, replace);
+    if (useCustomerCart.getState().items === before) { setError('Your bag could not be updated. If this product is already in your bag in another colour, remove it first before changing colour.'); return; }
+    setReaction(v=>v+1);
     setAdded(`${amount} ${product.unit} of ${product.name} added to your bag.`);
     const owner = useAuthStore.getState().user;
     if (owner?.role === 'CUSTOMER') announceQuick(owner.id, 'Added to your bag', `${amount} ${product.unit} of ${product.name}`, 'cart');
@@ -83,13 +87,14 @@ export function CustomerProductSheet({ product, branch, visual, onClose }: {
     onClick={event => { if (event.target !== event.currentTarget) return; const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose(); }}>
     <header className={s.header}><span className={s.handle} aria-hidden="true"/><strong>Product details</strong><button type="button" className={s.close} aria-label="Close product details" onClick={onClose}><X size={23}/></button></header>
     <div className={s.scroll} ref={scrollArea}>
-      <div className={s.visual}><span className={s.halo} aria-hidden="true"/><span className={s.orbit} aria-hidden="true"/>{visual}</div>
+      <CustomerProductGallery product={product} fallback={<div className={s.visual}><span className={s.halo} aria-hidden="true"/>{visual}</div>}/>
       <div className={s.copy}>
         <span className={s.eyebrow}>{product.category?.name || (gas ? 'Cooking gas' : 'Everyday essentials')}</span>
         <h2 id="customer-product-title">{product.name}</h2>
         <p className={s.price}>{Number.isFinite(unitPrice) && unitPrice >= 0 ? money(unitPrice) : 'Price unavailable'} <span>per {product.unit}</span></p>
         <p className={s.intro}>{gas ? 'Choose the refill amount you need.' : 'An everyday essential from your MySureGas branch.'}</p>
         <div className={s.branch}><span><MapPin size={22}/></span><div><small>Your saved branch</small><strong>{branch.name}</strong></div></div>
+        {Boolean(product.colours?.length)&&<fieldset className={s.colours}><legend>Choose a colour</legend>{product.colours!.map(value=><button type="button" key={value} aria-pressed={colour===value} disabled={locked} onClick={()=>{setColour(value);setError('');setAdded('');}}>{value}</button>)}</fieldset>}
         <section className={s.quantitySection} aria-label="Product quantity selection"><label htmlFor="customer-product-quantity">{gas ? 'How much gas?' : 'How many do you need?'}</label>
           <div className={s.stepper}><button type="button" aria-label="Decrease quantity" disabled={locked || (valid && quantity <= minimum)} onClick={() => step(-1)}><Minus size={23}/></button><div><input id="customer-product-quantity" aria-label="Product quantity" inputMode={gas ? 'decimal' : 'numeric'} type="number" min={minimum} step={gas ? '0.001' : '1'} value={amount} disabled={locked} onChange={event => change(event.target.value)} aria-invalid={!valid} aria-describedby="customer-product-quantity-hint"/><span>{product.unit}</span></div><button type="button" aria-label="Increase quantity" disabled={locked} onClick={() => step(1)}><Plus size={23}/></button></div>
           <div className={s.presets} aria-label="Quick quantities">{presets.map(value => <button type="button" key={value} disabled={locked} aria-pressed={quantity === value} onClick={() => change(String(value))}>{value} {product.unit}</button>)}</div>
@@ -103,7 +108,8 @@ export function CustomerProductSheet({ product, branch, visual, onClose }: {
       </div>
     </div>
     <footer className={s.footer}>
-      {locked ? <div className={s.reserved}><strong>Your checkout is reserved.</strong><Link href="/shop/checkout">Resume checkout</Link></div> : <div className={s.actionRow}><div><small>Item estimate</small><strong>{valid && priceValid ? money(total) : '—'}</strong></div><button type="button" className={s.add} disabled={!valid || !priceValid || !bag.hydrated || differentBranch || !product.isActive} onClick={() => add()}><ShoppingBag size={20}/><span>{differentBranch ? 'Branch change needed' : 'Add to bag'}</span></button></div>}
+      {locked ? <div className={s.reserved}><strong>Your checkout is reserved.</strong><Link href="/shop/checkout">Resume checkout</Link></div> : <div className={s.actionRow}><div><small>Item estimate</small><strong>{valid && priceValid ? money(total) : '—'}</strong></div><button type="button" key={reaction} data-added={Boolean(added)} className={s.add} disabled={!valid || !priceValid || !bag.hydrated || differentBranch || !product.isActive} onClick={() => add()}>{added?<Check size={20}/>:<ShoppingBag size={20}/>}<span>{differentBranch ? 'Branch change needed' : added?'Added to bag':'Add to bag'}</span></button></div>}
+      {bag.items.length>0&&<Link href="/shop/cart" onClick={onClose} className={s.seeBag}><ShoppingBag size={18}/> See my bag · {bag.items.length} products <span>→</span></Link>}
       {differentBranch && !locked && <button type="button" className={s.reviewConflict} onClick={() => scrollArea.current?.scrollTo({ top: scrollArea.current.scrollHeight, behavior: 'smooth' })}>Review branch change</button>}
       <p>Delivery fee calculated at checkout.</p>
     </footer>

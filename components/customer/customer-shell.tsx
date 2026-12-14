@@ -44,6 +44,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
   { href: '/shop/orders', title: 'Your orders', note: 'Purchases, delivery updates & rider location', icon: Package },
   { href: '/shop/notifications', title: 'Your inbox', note: customer&&unread.isSuccess&&!unread.isError?`${unread.data} unread update${unread.data===1?'':'s'}`:'Orders, delivery alerts & account messages', icon: Bell },
   { href: '/shop/giveaways', title: 'Giveaways', note: 'Live campaigns, task proof & your entry status', icon: Gift },
+  { href: '/shop/rewards', title: 'Referrals & credit', note: 'Share good energy and use shopping rewards', icon: Gift },
   { href: '/shop/vouchers', title: 'My vouchers', note: 'Your awarded rewards & redemption codes', icon: Ticket },
   { href: '/shop/support', title: 'Order support', note: 'Questions, concerns & your branch conversations', icon: HelpCircle },
   { href: '/shop/profile', title: 'Your account', note: 'Your profile & saved delivery addresses', icon: UserRound },
