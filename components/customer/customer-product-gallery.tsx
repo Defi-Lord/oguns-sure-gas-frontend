@@ -1,18 +1,34 @@
 'use client';
 import Image from 'next/image';
-import { useEffect,useState,type ReactNode } from 'react';
-import { ChevronLeft,ChevronRight,Pause,Play } from 'lucide-react';
+import { useEffect,useRef,useState,type ReactNode } from 'react';
 import type { Product } from '@/types/product';
+import media from './customer-product-media.module.css';
 import s from './customer-product-gallery.module.css';
 export function CustomerProductGallery({product,fallback}:{product:Product;fallback:ReactNode}) {
  const images=[...(product.images??[])].sort((a,b)=>Number(b.isPrimary)-Number(a.isPrimary)||a.sortOrder-b.sortOrder);
- const [index,setIndex]=useState(0),[paused,setPaused]=useState(false),[broken,setBroken]=useState<string[]>([]);
- useEffect(()=>{if(images.length<2||paused||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>{if(!document.hidden)setIndex(v=>(v+1)%images.length);},4000);return()=>clearInterval(timer);},[images.length,paused]);
+ const [index,setIndex]=useState(0),[browsing,setBrowsing]=useState(false),[broken,setBroken]=useState<string[]>([]);
+ const gesture=useRef<{x:number;y:number}|null>(null);
+ useEffect(()=>{
+  if(images.length<2||browsing)return;
+  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer:ReturnType<typeof setInterval>|undefined;
+  const sync=()=>{clearInterval(timer);if(!preference.matches)timer=setInterval(()=>{if(!document.hidden)setIndex(v=>(v+1)%images.length);},4500);};
+  sync();preference.addEventListener('change',sync);
+  return()=>{clearInterval(timer);preference.removeEventListener('change',sync);};
+ },[images.length,browsing]);
  if(!images.length)return fallback;
- const current=images[index%images.length];
- const move=(by:number)=>{setPaused(true);setIndex(v=>(v+by+images.length)%images.length);};
- return <section className={s.gallery} aria-label={`${product.name} photos`} aria-roledescription="carousel" onFocusCapture={()=>setPaused(true)}>
- <div className={s.stage} onTouchStart={()=>setPaused(true)}>{broken.includes(current.url)?fallback:<Image key={current.id} src={current.url} alt={current.altText||product.name} fill sizes="(max-width: 560px) 100vw, 520px" unoptimized className={s.photo} onError={()=>setBroken(v=>[...v,current.url])}/>}</div>
- {images.length>1&&<><div className={s.controls}><button type="button" aria-label="Previous product photo" onClick={()=>move(-1)}><ChevronLeft size={20}/></button><span>{index%images.length+1} / {images.length}</span><button type="button" aria-label={paused?'Start photo slideshow':'Pause photo slideshow'} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button><button type="button" aria-label="Next product photo" onClick={()=>move(1)}><ChevronRight size={20}/></button></div><div className={s.thumbs}>{images.map((image,i)=><button key={image.id} type="button" aria-label={`Show product photo ${i+1}`} aria-pressed={index%images.length===i} onClick={()=>{setPaused(true);setIndex(i);}}><Image src={image.url} alt="" width={54} height={54} unoptimized/></button>)}</div></>}
+ const selected=index%images.length;
+ const move=(by:number)=>{setBrowsing(true);setIndex(v=>(v+by+images.length)%images.length);};
+ return <section className={s.gallery} aria-label={`${product.name} photos`} aria-roledescription="carousel" onFocusCapture={()=>setBrowsing(true)}
+  onKeyDown={event=>{if(images.length<2)return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();move(event.key==='ArrowLeft'?-1:1);}}}>
+  <div className={s.stage} onPointerDown={event=>{gesture.current={x:event.clientX,y:event.clientY};if(images.length>1)setBrowsing(true);event.currentTarget.setPointerCapture(event.pointerId);}}
+   onPointerCancel={()=>{gesture.current=null;}}
+   onPointerUp={event=>{const start=gesture.current;gesture.current=null;if(!start||images.length<2)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)move(dx<0?1:-1);}}>
+   <span className={s.glow} aria-hidden="true"/>
+   {images.map((image,i)=><div key={image.id} className={s.slide} data-active={i===selected} aria-hidden={i!==selected}>
+    {broken.includes(image.url)?fallback:<Image src={image.url} alt={image.altText||product.name} width={800} height={800} sizes="(max-width: 560px) 85vw, 460px" unoptimized loading="eager" draggable={false} className={media.image} onError={()=>setBroken(v=>v.includes(image.url)?v:[...v,image.url])}/>}
+   </div>)}
+  </div>
+  {images.length>1&&<div className={s.dots} aria-label="Choose a product photo">{images.map((image,i)=><button key={image.id} type="button" aria-label={`Show product photo ${i+1} of ${images.length}`} aria-pressed={selected===i} onClick={()=>{setBrowsing(true);setIndex(i);}}><span/></button>)}</div>}
  </section>;
 }
