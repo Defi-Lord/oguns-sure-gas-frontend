@@ -124,7 +124,24 @@ const label = (value: string) =>
     .toLowerCase()
     .replaceAll("_", " ")
     .replace(/^./, (v) => v.toUpperCase());
+function useCallOrdersAvailable() {
+  return useQuery({
+    queryKey: ["public-call-order-capability"],
+    queryFn: async ({ signal }) =>
+      (
+        await api.get<Envelope<{ capabilities?: { callOrders?: boolean } }>>(
+          "/health",
+          { signal },
+        )
+      ).data.data.capabilities?.callOrders === true,
+    staleTime: 30000,
+    refetchInterval: 30000,
+    retry: false,
+  });
+}
 export function CallToOrderButton() {
+  const available = useCallOrdersAvailable();
+  if (!available.data) return null;
   return (
     <Link href="/shop/call-to-order" className={s.callButton}>
       <span>
@@ -139,6 +156,7 @@ export function CallToOrderButton() {
   );
 }
 export function CallOrders({ portal }: { portal: CallPortal }) {
+  const available = useCallOrdersAvailable();
   const auth = useAuthStore();
   const params = useSearchParams();
   const request = params.get("request") ?? "";
@@ -170,6 +188,29 @@ export function CallOrders({ portal }: { portal: CallPortal }) {
           }
         >
           Sign in <ArrowRight size={17} />
+        </Link>
+      </section>
+    );
+  if (!available.data)
+    return (
+      <section className={s.panel}>
+        <h1>Call to order</h1>
+        <p>
+          {available.isPending
+            ? "Checking telephone ordering availability…"
+            : "Telephone orders are temporarily unavailable. You can still order through your bag."}
+        </p>
+        <Link
+          className={s.primary}
+          href={
+            portal === "customer"
+              ? "/shop"
+              : portal === "staff"
+                ? "/staff"
+                : "/admin/dashboard"
+          }
+        >
+          Back to your workspace
         </Link>
       </section>
     );
@@ -1027,6 +1068,7 @@ function DraftEditor({
   );
 }
 export function CallOrderReadyNotice({ owner }: { owner: string }) {
+  const available = useCallOrdersAvailable();
   const [dismissed, setDismissed] = useState("");
   const list = useQuery({
     queryKey: ["call-orders", owner, "ready-notice"],
@@ -1037,6 +1079,7 @@ export function CallOrderReadyNotice({ owner }: { owner: string }) {
           params: { page: 1 },
         })
       ).data.data,
+    enabled: available.data === true,
     refetchInterval: 15000,
     retry: false,
   });
