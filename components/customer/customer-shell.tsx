@@ -1,4 +1,5 @@
 'use client';
+import {CallOrderReadyNotice} from '@/components/call-orders/call-orders';
 import { CustomerEmailNotice } from './customer-account-email';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
@@ -40,6 +41,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
  }
  const links = [
   { href: '/shop', title: 'Shop', note: 'Gas, cylinders & everyday essentials', icon: Store },
+  { href: '/shop/call-to-order', title: 'Call to order', note: 'Talk to your branch, then review and pay', icon: HelpCircle },
   { href: '/shop/cart', title: 'Your bag', note: `${bagCount} product${bagCount===1?'':'s'} · Review and checkout`, icon: ShoppingBag },
   { href: '/shop/orders', title: 'Your orders', note: 'Purchases, delivery updates & rider location', icon: Package },
   { href: '/shop/notifications', title: 'Your inbox', note: customer&&unread.isSuccess&&!unread.isError?`${unread.data} unread update${unread.data===1?'':'s'}`:'Orders, delivery alerts & account messages', icon: Bell },
@@ -68,7 +70,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
    <div className={s.drawerJourney}><div><Sparkles size={15}/><span>A LITTLE GUIDE</span></div><h3>Your next step is simple.</h3><p>Your branch is remembered on your account. Manage it in your profile.</p><Link href={customer ? "/shop/profile#my-branch" : "/shop#branches"} onClick={close}>My branch<ArrowRight size={16}/></Link><div className={s.journeySteps} aria-hidden="true"><span>01 · Choose</span><i/><span>02 · Explore</span></div></div>
    <div className={s.drawerBottom}>{customer && <button className={s.button} onClick={() => { clearAuth(); close(); }}><LogOut size={17}/>Sign out</button>}<span className={s.drawerSignature}><Flame size={12}/> A brighter everyday.</span></div>
   </dialog>
-  <main id="customer-content" className={s.content}><CustomerEmailNotice/>{customer&&pathname!=='/shop/vouchers'&&<CustomerRewardNotice key={user.id} owner={user.id}/>} {children}</main>
+  <main id="customer-content" className={s.content}><CustomerEmailNotice/>{customer&&<CallOrderReadyNotice key={user.id} owner={user.id}/>} {customer&&pathname!=='/shop/vouchers'&&<CustomerRewardNotice key={user.id} owner={user.id}/>} {children}</main>
   <nav className={m.bottomTabs} aria-label="Customer app navigation">{[{href:'/shop',label:'Shop',icon:House,active:pathname==='/shop'},{href:'/shop/orders',label:'Orders',icon:Package,active:pathname.startsWith('/shop/orders')},{href:'/shop/rewards',label:'Rewards',icon:Gift,active:pathname.startsWith('/shop/rewards')||pathname.startsWith('/shop/giveaways')||pathname.startsWith('/shop/vouchers')},{href:customer?'/shop/profile':'/shop/login',label:'Profile',icon:UserRound,active:pathname.startsWith('/shop/profile')}].map(({href,label,icon:Icon,active})=><Link key={label} href={href} aria-current={active?'page':undefined}><Icon size={22}/><span>{label}</span><i/></Link>)}</nav>
   <footer className={s.footer}><Link href="/shop" className={s.brand}><Flame size={20}/>MySureGas</Link><p>Cooking gas, cylinders and oils.</p></footer>
  </div>;

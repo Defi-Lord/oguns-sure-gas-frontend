@@ -19,6 +19,11 @@ function pushState(mode,value){return new Promise((resolve,reject)=>{
  };
 });}
 const PUSH_PATHS=new Set(['/shop/notifications','/staff/notifications','/rider/notifications','/admin/notifications']);
+function validPushPath(value){
+ if(PUSH_PATHS.has(value))return true;
+ if(typeof value!=='string')return false;
+ return /^\/(shop\/call-to-order|staff\/call-orders|admin\/call-orders)\?request=[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+}
 self.addEventListener('message',event=>{
  if(event.data?.type!=='MYSUREGAS_PUSH_BIND'||!event.source?.url||new URL(event.source.url).origin!==self.location.origin)return;
  const binding=event.data.binding;
@@ -31,7 +36,7 @@ self.addEventListener('message',event=>{
 self.addEventListener('push',event=>{
  event.waitUntil((async()=>{
   let data;try{data=event.data?.json();}catch{return;}
-  if(!data||typeof data.id!=='string'||data.id.length>100||!PUSH_PATHS.has(data.url)||typeof data.binding!=='string')return;
+  if(!data||typeof data.id!=='string'||data.id.length>100||!validPushPath(data.url)||typeof data.binding!=='string')return;
   const binding=await pushState('get');if(!binding||binding!==data.binding)return;
   const body=data.url==='/rider/notifications'?'A new rider update is ready in your inbox.':'A new MySureGas update is ready in your inbox.';
   await self.registration.showNotification('MySureGas',{body,icon:'/pwa/icon-192.png',badge:'/pwa/icon-192.png',tag:`mysuregas-${data.id}`,renotify:false,data:{url:data.url,binding,id:data.id}});
@@ -41,7 +46,7 @@ self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil((async()=>{
   const data=event.notification.data;
-  if(!data||!PUSH_PATHS.has(data.url)||await pushState('get')!==data.binding)return;
+  if(!data||!validPushPath(data.url)||await pushState('get')!==data.binding)return;
   const target=new URL(data.url,self.location.origin);
   const portal=target.pathname.split('/')[1];
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
@@ -54,3 +59,4 @@ self.addEventListener('notificationclick',event=>{
   await self.clients.openWindow(target.href);
  })());
 });
+

@@ -59,6 +59,7 @@ interface NavigationItem {
 
 const primaryNavigation:
   NavigationItem[] = [
+    {label:'Telephone orders',href:'/admin/call-orders',icon:ClipboardList},
     {
       label: 'Overview',
       href: '/admin/dashboard',
