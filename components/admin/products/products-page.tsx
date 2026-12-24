@@ -1,4 +1,5 @@
 'use client';
+import type {ProductImage} from '@/types/product';
 
 import Image from 'next/image';
 import { catalogueSuggestion } from '@/lib/catalogue/suggestions';
@@ -49,6 +50,7 @@ import {
   updateCategory,
   updateProduct,
   deleteProductImage,
+  editProductBackground,
   getProductImages,
   setPrimaryProductImage,
   uploadProductImages,
@@ -264,6 +266,10 @@ function ProductForm({
   onSuccess: (message: string) => void;
 }) {
   const [colours,setColours]=useState<string[]>(product?.colours??[]);
+  const [colourQuantities,setColourQuantities]=useState<Record<string,string>>(()=>product?.availability==='COLOUR_STOCK_REQUIRED'?{}:Object.fromEntries((product?.colourQuantities??[]).map(c=>[c.colour,String(c.quantity)])));
+  const selectedQuantities=colours.map(colour=>({colour,quantity:Number(colourQuantities[colour])}));
+  const stockChanged=JSON.stringify(colours)!==JSON.stringify(product?.colours??[])||JSON.stringify(selectedQuantities)!==JSON.stringify(product?.colourQuantities??[]);
+
   const [categoryName,setCategoryName]=useState('');
   const queryClient =
     useQueryClient();
@@ -506,6 +512,7 @@ function ProductForm({
 
                 categoryId:selectedCategoryId,
                 colours,
+                ...(stockChanged?{colourQuantities:selectedQuantities,inventoryUpdatedAt:product?.inventoryUpdatedAt??null}:{}),
 
                 isActive,
               };
@@ -551,6 +558,7 @@ function ProductForm({
 
                 categoryId:selectedCategoryId,
                 colours,
+                colourQuantities:selectedQuantities,
 
                 isActive,
               };
@@ -917,10 +925,16 @@ function ProductForm({
     };
 
 
+  const backgroundMutation=useMutation({
+    mutationFn:async(image:ProductImage)=>{if(!product)throw new Error('Save the product first.');await editProductBackground(product.id,image,image.backgroundRemoved?'restore':'remove');return getProductImages(product.id);},
+    onSuccess:async images=>{setExistingImages(images);await invalidateProducts();},
+    onError:error=>setFormError(getErrorMessage(error)),
+  });
+
   const mediaBusy =
     saveMutation.isPending ||
     primaryMutation.isPending ||
-    deleteImageMutation.isPending;
+    deleteImageMutation.isPending || backgroundMutation.isPending;
 
 
   return (
@@ -965,12 +979,7 @@ function ProductForm({
 
           <select
             value={type}
-            onChange={(event) =>
-              setType(
-                event.target
-                  .value as ProductType,
-              )
-            }
+            onChange={event=>{setType(event.target.value as ProductType);if(event.target.value==='GAS')setColours([]);}}
             className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
           >
             {productTypeOptions.map(
@@ -1036,7 +1045,7 @@ function ProductForm({
         </label>
 
         {!categoryId&&<label className="sm:col-span-2"><span className="text-xs font-semibold">Suggested new category · editable</span><input value={categoryName} onChange={e=>setCategoryName(e.target.value)} maxLength={100} className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3"/><small>Created with this product if you keep this category.</small></label>}
-        <div className="sm:col-span-2"><ProductColours value={colours} onChange={setColours}/><button type="button" className="text-sm font-semibold text-emerald-700 underline" onClick={()=>{const value=catalogueSuggestion(name,type,existingProducts);setSku(value.sku);if(!categoryId)setCategoryName(value.category);}}>Suggest an organised SKU and category</button></div>
+        <div className="sm:col-span-2">{type!=='GAS'&&<ProductColours value={colours} onChange={setColours} quantities={colourQuantities} onQuantitiesChange={setColourQuantities}/>}<button type="button" className="text-sm font-semibold text-emerald-700 underline" onClick={()=>{const value=catalogueSuggestion(name,type,existingProducts);setSku(value.sku);if(!categoryId)setCategoryName(value.category);}}>Suggest an organised SKU and category</button></div>
 
 
         <label>
@@ -1228,10 +1237,11 @@ function ProductForm({
                           'Product image'
                         }
                         loading="lazy"
-                        className="size-full object-cover"
+                        className="size-full object-contain"
                       />
                     </div>
 
+                    <div className="px-2 pb-11 pt-2"><button type="button" className="w-full rounded-lg border border-emerald-200 px-2 py-2 text-xs font-semibold text-emerald-800 disabled:opacity-50" disabled={mediaBusy||(!image.storageKey&&!image.originalUrl)} onClick={()=>backgroundMutation.mutate(image)}>{backgroundMutation.isPending?'Processing…':image.backgroundRemoved?'Restore original':'Remove background'}</button>{!image.backgroundRemoved&&image.originalUrl&&<small className="text-slate-500">Original photo is displayed.</small>}</div>
                     {image.isPrimary ? (
                       <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-emerald-700 px-2 py-1 text-[9px] font-bold text-white shadow-sm">
                         <Star className="size-3 fill-current" />

@@ -26,7 +26,7 @@ export function CustomerProductGallery({product,fallback}:{product:Product;fallb
    onPointerUp={event=>{const start=gesture.current;gesture.current=null;if(!start||images.length<2)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)move(dx<0?1:-1);}}>
    <span className={s.glow} aria-hidden="true"/>
    {images.map((image,i)=><div key={image.id} className={s.slide} data-active={i===selected} aria-hidden={i!==selected}>
-    {broken.includes(image.url)?fallback:<Image src={image.url} alt={image.altText||product.name} width={800} height={800} sizes="(max-width: 560px) 85vw, 460px" unoptimized loading="eager" draggable={false} className={media.image} onError={()=>setBroken(v=>v.includes(image.url)?v:[...v,image.url])}/>}
+    {broken.includes(image.url)?fallback:<Image src={image.url} alt={image.altText||product.name} width={800} height={800} sizes="(max-width: 560px) 85vw, 460px" unoptimized loading="eager" draggable={false} data-cutout={image.backgroundRemoved?'true':undefined} className={media.image} onError={()=>setBroken(v=>v.includes(image.url)?v:[...v,image.url])}/>}
    </div>)}
   </div>
   {images.length>1&&<div className={s.dots} aria-label="Choose a product photo">{images.map((image,i)=><button key={image.id} type="button" aria-label={`Show product photo ${i+1} of ${images.length}`} aria-pressed={selected===i} onClick={()=>{setBrowsing(true);setIndex(i);}}><span/></button>)}</div>}

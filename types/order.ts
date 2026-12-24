@@ -119,6 +119,7 @@ export interface OrderDelivery {
 }
 
 export interface Order {
+  cylinderPreference?:import('@/components/shared/cylinder-preference').CylinderPreference|null;
   id: string;
   orderNumber: string;
 

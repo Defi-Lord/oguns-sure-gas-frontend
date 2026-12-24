@@ -1,3 +1,4 @@
+export type ColourQuantity={colour:string;quantity:number};
 export type ProductType =
   | 'GAS'
   | 'ENGINE_OIL'
@@ -14,6 +15,8 @@ export interface ProductBranchSummary {
 
 
 export interface ProductImage {
+  backgroundRemoved?:boolean;
+  originalUrl?:string|null;
   id: string;
   productId: string;
   url: string;
@@ -48,6 +51,10 @@ export interface ProductCategory {
 
 
 export interface Product {
+  availability?: string;
+  availableQuantity?: number;
+  colourQuantities?: ColourQuantity[];
+  inventoryUpdatedAt?: string|null;
   colours?: string[];
   id: string;
 
@@ -96,6 +103,8 @@ export interface UpdateCategoryInput {
 
 
 export interface CreateProductInput {
+  colourQuantities?: ColourQuantity[];
+  inventoryUpdatedAt?: string|null;
   colours?: string[];
   branchId?: string;
 
@@ -116,6 +125,8 @@ export interface CreateProductInput {
 
 
 export interface UpdateProductInput {
+  colourQuantities?: ColourQuantity[];
+  inventoryUpdatedAt?: string|null;
   colours?: string[];
   name?: string;
   description?: string | null;

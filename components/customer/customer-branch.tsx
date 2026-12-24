@@ -33,7 +33,7 @@ export function CustomerBranchSettings({ initial = false, sectionId }: { initial
   async function save(branch: PublicBranch, replace = false) {
     if (lock.current) return;
     const bag = useCustomerCart.getState(), auth = useAuthStore.getState();
-    if (!bag.hydrated || bag.reserving || (auth.user && (bag.checkouts[auth.user.id] || (bag.uncertain[auth.user.id] ?? 0) > Date.now()))) { setError('Finish or cancel your reserved checkout before changing branches.'); return; }
+    if (!bag.hydrated || bag.reserving || (auth.user && (bag.checkouts[auth.user.id] || (bag.uncertain[auth.user.id] ?? 0) > 0))) { setError('Finish or cancel your reserved checkout before changing branches.'); return; }
     if (bag.items.length && bag.branch?.id !== branch.id && !replace) { setCandidate(branch); return; }
     const fingerprint = bagFingerprint(bag), owner = state.owner, version = state.version;
     const sameSession = () => { const a = useAuthStore.getState(); return a.sessionVersion === version && (owner ? a.user?.id === owner && a.user.role === 'CUSTOMER' : !a.user || a.user.role !== 'CUSTOMER'); };

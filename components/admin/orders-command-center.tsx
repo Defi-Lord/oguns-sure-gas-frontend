@@ -1,4 +1,5 @@
 'use client';
+import {CylinderPreferenceNotice} from '@/components/shared/cylinder-preference';
 import { CylinderPhotoView } from '@/components/shared/cylinder-photo';
 
 import {
@@ -546,7 +547,7 @@ function OrderDetailsDrawer({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate text-lg font-semibold tracking-tight text-slate-950 dark:text-white">
-                      {order.orderNumber}
+                      {order.orderNumber}<span className="block text-xs font-bold text-amber-800 dark:text-amber-200">{order.cylinderPreference==='SWAP_CYLINDER'?'SWAP CYLINDER':order.cylinderPreference==='OWN_CYLINDER'?'CUSTOMER’S CYLINDER':''}</span>
                     </p>
 
                     <OrderStatusBadge
@@ -570,7 +571,7 @@ function OrderDetailsDrawer({
             </div>
 
             <div className="space-y-4 p-4 sm:p-6">
-              <CylinderPhotoView key={order.id} orderId={order.id}/>
+              <CylinderPreferenceNotice value={order.cylinderPreference} hasGas={order.items.some(i=>i.product?.type==='GAS')}/><CylinderPhotoView key={order.id} orderId={order.id}/>
               <section className="overflow-hidden rounded-[24px] bg-gradient-to-br from-[#0b654a] via-[#087255] to-[#0b5a45] p-5 text-white shadow-[0_20px_55px_rgba(5,92,68,0.22)]">
                 <div className="flex items-center justify-between gap-4">
                   <div>
@@ -1437,8 +1438,8 @@ export function OrdersCommandCenter() {
     const confirmed =
       window.confirm(
         destructive
-          ? `Confirm ${formatLabel(status).toLowerCase()} for ${order.orderNumber}? This changes the operational state of the order.`
-          : `Move ${order.orderNumber} from ${formatLabel(order.status)} to ${formatLabel(status)}?`,
+          ? `Confirm ${formatLabel(status).toLowerCase()} for ${order.orderNumber}<span className="block text-xs font-bold text-amber-800 dark:text-amber-200">{order.cylinderPreference==='SWAP_CYLINDER'?'SWAP CYLINDER':order.cylinderPreference==='OWN_CYLINDER'?'CUSTOMER’S CYLINDER':''}</span>? This changes the operational state of the order.`
+          : `Move ${order.orderNumber}<span className="block text-xs font-bold text-amber-800 dark:text-amber-200">{order.cylinderPreference==='SWAP_CYLINDER'?'SWAP CYLINDER':order.cylinderPreference==='OWN_CYLINDER'?'CUSTOMER’S CYLINDER':''}</span> from ${formatLabel(order.status)} to ${formatLabel(status)}?`,
       );
 
     if (!confirmed) {
@@ -1855,7 +1856,7 @@ export function OrdersCommandCenter() {
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                            {order.orderNumber}
+                            {order.orderNumber}<span className="block text-xs font-bold text-amber-800 dark:text-amber-200">{order.cylinderPreference==='SWAP_CYLINDER'?'SWAP CYLINDER':order.cylinderPreference==='OWN_CYLINDER'?'CUSTOMER’S CYLINDER':''}</span>
                           </p>
 
                           <p className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-400">
@@ -1940,7 +1941,7 @@ export function OrdersCommandCenter() {
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                            {order.orderNumber}
+                            {order.orderNumber}<span className="block text-xs font-bold text-amber-800 dark:text-amber-200">{order.cylinderPreference==='SWAP_CYLINDER'?'SWAP CYLINDER':order.cylinderPreference==='OWN_CYLINDER'?'CUSTOMER’S CYLINDER':''}</span>
                           </p>
 
                           <p className="mt-1 truncate text-xs text-slate-400">

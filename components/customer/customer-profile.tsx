@@ -1,4 +1,5 @@
 'use client';
+import {CustomerPhoneVerificationLink} from './customer-phone-verification';
 
 import { BrandedWorkspacePlaceholder } from '@/components/shared/branded-entrance';
 import { announceQuick } from '@/lib/experience/moment-policy';
@@ -222,7 +223,7 @@ function Account({ user }: { user: AuthUser }) {
   const verified = profile.data?.id === user.id && profile.data.role === 'CUSTOMER' && profile.data.status === 'ACTIVE';
   const display = verified ? profile.data! : user;
   return <div className={s.page}>
-    <header className={s.heading}><span className={s.eyebrow}>YOUR CUSTOMER SPACE</span><h1>Your profile</h1><p>Everything you need. Right where it belongs.</p></header>
+    <header className={s.heading}><span className={s.eyebrow}>YOUR CUSTOMER SPACE</span><h1>Your profile</h1><CustomerPhoneVerificationLink/><p>Everything you need. Right where it belongs.</p></header>
     <section className={s.hero} aria-label="Your account overview">
       <span className={s.avatar} aria-hidden="true">{display.firstName[0]}{display.lastName[0]}</span>
       <div className={s.identity}><span className={s.eyebrow}>HELLO AGAIN</span><h2>{display.firstName} {display.lastName}</h2><p><ShieldCheck size={15}/> Customer account</p></div>

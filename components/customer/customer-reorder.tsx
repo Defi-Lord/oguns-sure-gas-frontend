@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Flame, Loader2, Package, RefreshCw, RotateCcw, ShieldCheck, ShoppingBag, X } from 'lucide-react';
 import { api, getApiErrorMessage } from '@/lib/api/client';
-import { bagFingerprint, useCustomerCart, useCustomerClock } from '@/stores/customer-cart-store';
+import { bagFingerprint, useCustomerCart } from '@/stores/customer-cart-store';
 import { useAuthStore } from '@/stores/auth-store';
 import type { PublicBranchListResponse, PublicBranch } from '@/types/branch';
 import type { ProductListResponse } from '@/types/product';
@@ -12,9 +12,9 @@ import { formatMoney } from './customer-cart';
 import s from './customer-reorder.module.css';
 export function CustomerReorder({owner,orderNumber,branchId,items}:{owner:string;orderNumber:string;branchId:string;items:PreviousItem[]}){
  const dialog=useRef<HTMLDialogElement>(null),operation=useRef(0),busyRef=useRef(false);
- const cart=useCustomerCart(),now=useCustomerClock();
+ const cart=useCustomerCart();
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[branch,setBranch]=useState<PublicBranch|null>(null),[rows,setRows]=useState<ReorderRow[]|null>(null),[selected,setSelected]=useState<string[]>([]),[replace,setReplace]=useState(false),[done,setDone]=useState(false),[expected,setExpected]=useState('');
- const locked=cart.reserving||!!cart.checkouts[owner]||(cart.uncertain[owner]??0)>now;
+ const locked=cart.reserving||!!cart.checkouts[owner]||(cart.uncertain[owner]??0)>0;
  const chosen=rows?.filter(r=>r.line&&selected.includes(r.key))??[];
  const subtotal=chosen.reduce((sum,r)=>sum+r.line!.price*r.line!.quantity,0);
  function close(){operation.current++;busyRef.current=false;setBusy(false);dialog.current?.close();}

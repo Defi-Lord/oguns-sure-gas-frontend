@@ -1,4 +1,4 @@
-export const PRODUCT_COLOURS = ['Black','White','Silver','Grey','Red','Blue','Green','Yellow','Orange','Purple','Pink','Brown','Gold'] as const;
+export const PRODUCT_COLOURS = ['Black','White','Silver','Grey','Red','Blue','Green','Yellow','Orange','Purple','Pink','Brown','Gold','Navy','Sky blue','Royal blue','Turquoise','Teal','Mint','Olive','Lime','Cream','Beige','Ivory','Maroon','Burgundy','Violet','Lavender','Magenta','Rose gold','Copper','Bronze','Chrome','Transparent','Multicolour'] as const;
 export function catalogueSuggestion(name:string,type:string,existing:{name:string;sku:string}[]=[]) {
  const clean=name.toLowerCase().replace(/[^a-z0-9. ]/g,' ').replace(/\s+/g,' ').trim();
  type=/cylinder/.test(clean)?'CYLINDER':/brake.*oil/.test(clean)?'BRAKE_OIL':/engine.*oil/.test(clean)?'ENGINE_OIL':type;

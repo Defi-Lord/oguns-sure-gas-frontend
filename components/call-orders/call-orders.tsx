@@ -1,4 +1,5 @@
 "use client";
+import {CylinderPreferenceChoice,CylinderPreferenceNotice,type CylinderPreference} from '@/components/shared/cylinder-preference';
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,6 +18,8 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import {CustomerPromotionPhoneNotice} from '@/components/customer/customer-phone-verification';
+import {customerBenefitDevice} from '@/lib/catalogue/benefit-device';
 import { api, getApiErrorMessage } from "@/lib/api/client";
 import { useAuthStore } from "@/stores/auth-store";
 import {
@@ -55,9 +58,10 @@ type Request = {
   };
   branch: { id: string; name: string; phone: string | null; isActive: boolean };
   deliveryAddress: Address;
-  draft: { items?: Line[]; notes?: string };
+  draft: { items?: Line[]; notes?: string; cylinderPreference?:CylinderPreference };
 };
 type Product = {
+  colourQuantities?:{colour:string;quantity:number}[];
   id: string;
   name: string;
   type: string;
@@ -66,7 +70,7 @@ type Product = {
   colours: string[];
   quantity: number;
 };
-type Checkout = {
+type Checkout = { cylinderPreference?:CylinderPreference|null;
   id: string;
   status: string;
   subtotal: number;
@@ -643,7 +647,7 @@ function Workspace({
                           <span>Total</span>
                           <span>{money(checkout.totalAmount)}</span>
                         </div>
-                        {checkout.notes && <p>{checkout.notes}</p>}
+                        <CylinderPreferenceNotice value={checkout.cylinderPreference} hasGas={checkout.items.some(i=>i.product?.type==='GAS')}/>{checkout.notes && <p>{checkout.notes}</p>}
                         {paid ? (
                           <>
                             <p className={s.notice}>
@@ -793,7 +797,7 @@ function StartRequest({
       <span className={s.heroIcon}>
         <Phone size={31} />
       </span>
-      <h2>A familiar voice. An easier order.</h2>
+      <h2>A familiar voice. An easier order.</h2><CustomerPromotionPhoneNotice/>
       <p>
         Choose your delivery address, then we’ll create a reference for your
         branch. Call them, explain what you need, and your payment request will
@@ -860,7 +864,7 @@ function StartRequest({
                   const result = (
                     await api.post<Envelope<{ request: Request }>>(
                       "/call-orders",
-                      { branchId: branch.id, deliveryAddressId: chosen!.id },
+                      { deviceToken:await customerBenefitDevice(), branchId: branch.id, deliveryAddressId: chosen!.id },
                     )
                   ).data.data;
                   onCreated(result.request);
@@ -893,13 +897,17 @@ function DraftEditor({
     () => item.draft.items ?? [{ productId: "", quantity: 1 }],
   );
   const [notes, setNotes] = useState(item.draft.notes ?? "");
+  const [cylinderPreference,setCylinderPreference]=useState<CylinderPreference|''>(item.draft.cylinderPreference??'');
+  const hasGas=lines.some(line=>products.find(p=>p.id===line.productId)?.type==='GAS');
   const dirty =
-    JSON.stringify({ items: lines, notes }) !==
+    JSON.stringify({ items: lines, notes, cylinderPreference:hasGas?cylinderPreference:'' }) !==
     JSON.stringify({
       items: item.draft.items ?? [],
       notes: item.draft.notes ?? "",
+      cylinderPreference:hasGas?(item.draft.cylinderPreference??''):'',
     });
   const valid =
+    (!hasGas||Boolean(cylinderPreference)) &&
     lines.length > 0 &&
     lines.every((line) => {
       const p = products.find((p) => p.id === line.productId);
@@ -910,6 +918,7 @@ function DraftEditor({
         line.quantity <= p.quantity &&
         (p.type !== "GAS" || line.quantity >= 3) &&
         (p.type === "GAS" || Number.isInteger(line.quantity)) &&
+        (!p.colours.length||line.quantity<=(p.colourQuantities?.find(c=>c.colour===line.colour)?.quantity??0)) &&
         (!p.colours.length || p.colours.includes(line.colour ?? ""))
       );
     }) &&
@@ -941,7 +950,7 @@ function DraftEditor({
                   update(i, {
                     productId: e.target.value,
                     quantity: p?.type === "GAS" ? 3 : 1,
-                    colour: p?.colours[0] ?? "",
+                    colour: p?.colours.find(c=>(p.colourQuantities?.find(q=>q.colour===c)?.quantity??0)>0) ?? "",
                   });
                 }}
               >
@@ -984,7 +993,7 @@ function DraftEditor({
                 >
                   <option value="">Choose colour</option>
                   {product.colours.map((c) => (
-                    <option key={c}>{c}</option>
+                    <option key={c} disabled={(product.colourQuantities?.find(q=>q.colour===c)?.quantity??0)<=0}>{c} · {product.colourQuantities?.find(q=>q.colour===c)?.quantity??0} available</option>
                   ))}
                 </select>
               </label>
@@ -1020,6 +1029,7 @@ function DraftEditor({
           Add product
         </button>
       </div>
+      {hasGas&&<CylinderPreferenceChoice value={cylinderPreference} onChange={setCylinderPreference} disabled={busy}/>}
       <label className={s.field}>
         Order notes
         <textarea
@@ -1044,6 +1054,7 @@ function DraftEditor({
               await api.put(`/call-orders/${item.id}/draft`, {
                 version: item.version,
                 items: lines,
+                ...(hasGas&&cylinderPreference?{cylinderPreference}:{}),
                 notes,
               });
             })

@@ -13,7 +13,7 @@ export function CustomerCategoryMotion(){
 }
 function ShowcaseImage({product}:{product:Product}){
  const [broken,setBroken]=useState(false);const photo=product.images?.find(i=>i.isPrimary)??product.images?.[0];const Icon=product.type==='GAS'?Flame:product.type==='ENGINE_OIL'||product.type==='BRAKE_OIL'?Droplets:Package;
- return <div className={s.showcaseImage}>{photo&&!broken?<Image src={photo.url} alt="" width={160} height={160} unoptimized className={media.image} onError={()=>setBroken(true)}/>:<Icon size={39} strokeWidth={1.2} aria-hidden="true"/>}</div>;
+ return <div className={s.showcaseImage}>{photo&&!broken?<Image src={photo.url} alt="" width={160} height={160} unoptimized data-cutout={photo.backgroundRemoved?'true':undefined} className={media.image} onError={()=>setBroken(true)}/>:<Icon size={39} strokeWidth={1.2} aria-hidden="true"/>}</div>;
 }
 export function CustomerProductShowcase({products,onView}:{products:Product[];onView:(product:Product)=>void}){
  const visible=products.slice(0,8);if(!visible.length)return null;const moving=visible.length>1;

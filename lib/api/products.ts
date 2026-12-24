@@ -239,3 +239,7 @@ export const reorderProductImages =
 
     return response.data.data.images;
   };
+
+export async function editProductBackground(productId:string,image:ProductImage,action:'remove'|'restore'){
+ const result=await api.patch<ProductImageResponse>(`/products/${productId}/images/${image.id}/background`,{action,updatedAt:image.updatedAt},{timeout:120000});return result.data.data.image;
+}

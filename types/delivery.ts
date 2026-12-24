@@ -50,6 +50,7 @@ export interface DeliveryItem {
 }
 
 export interface DeliveryOrder {
+  cylinderPreference?:import('@/components/shared/cylinder-preference').CylinderPreference|null;
   id: string;
   orderNumber: string;
   status: string;
