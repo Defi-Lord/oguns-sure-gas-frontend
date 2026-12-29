@@ -377,3 +377,27 @@
     transition: none;
   }
 }
+
+/* Homepage action stays clear of the mobile bottom navigation. */
+.floatingCallButton {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #075332;
+  color: #fffef9 !important;
+  box-shadow: 0 6px 20px #18482c30;
+  text-decoration: none;
+  animation: phoneFloat 3.6s ease-in-out infinite;
+}
+.floatingCallButton:hover { background: #10452e; animation-play-state: paused; }
+.floatingCallButton:focus-visible { outline: 3px solid #83b756; outline-offset: 4px; animation-play-state: paused; }
+@keyframes phoneFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (max-width: 760px) { .floatingCallButton { width: 52px; height: 52px; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(87px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .floatingCallButton { animation: none; } }

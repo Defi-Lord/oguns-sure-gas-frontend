@@ -143,9 +143,10 @@ function useCallOrdersAvailable() {
     retry: false,
   });
 }
-export function CallToOrderButton() {
+export function CallToOrderButton({floating=false}:{floating?:boolean}) {
   const available = useCallOrdersAvailable();
   if (!available.data) return null;
+  if(floating)return <Link href="/shop/call-to-order" className={s.floatingCallButton} aria-label="Call to order" title="Call to order"><Phone size={25} aria-hidden="true"/><span className="sr-only">Call to order</span></Link>;
   return (
     <Link href="/shop/call-to-order" className={s.callButton}>
       <span>
