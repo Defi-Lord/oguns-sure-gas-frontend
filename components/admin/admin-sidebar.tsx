@@ -110,6 +110,7 @@ const primaryNavigation:
 
 const secondaryNavigation:
   NavigationItem[] = [
+    {label:'App monitoring',href:'/admin/monitoring',icon:BarChart3},
     {
       label: 'Campaigns',
       href: '/admin/campaigns',

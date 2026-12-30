@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { reportBrowserError } from '@/lib/monitoring/browser-monitor';
 import { installSessionInterceptors } from './session-interceptors';
 
 import { useAuthStore } from '@/stores/auth-store';
@@ -24,6 +25,14 @@ export const api = axios.create({
       'application/json',
   },
   timeout: 20_000,
+});
+
+api.interceptors.response.use(response=>response,error=>{
+  if(axios.isAxiosError(error)&&!error.config?.url?.includes('/monitoring')){
+    if(error.response&&error.response.status>=500)reportBrowserError('API_5XX',error);
+    else if(!error.response&&error.code!=='ERR_CANCELED'&&typeof navigator!=='undefined'&&navigator.onLine)reportBrowserError('API_NETWORK',error);
+  }
+  return Promise.reject(error);
 });
 
 installSessionInterceptors(
